@@ -3,14 +3,25 @@ import { useEffect } from 'react'
 // Code trail behind the pointer: short code fragments spawn along the
 // pointer path, spaced by distance travelled (not by time, so fast and
 // slow moves are evenly dotted), drift a little and fade out in under
-// a second. Light and fast: at most 20 live tokens. Decorative only,
-// and disabled entirely when the user prefers reduced motion.
+// a second. Plain text only — no chip or background. The trail layer
+// sits below the content, so tokens show only on the site background.
+// Light and fast: at most 20 live tokens. Decorative only, and
+// disabled entirely when the user prefers reduced motion.
 var TOKENS = [
   'fun main()', 'val dev = RHine()', 'dev.build(idea)', 'return dev.ship(it)',
   'const app = await build()', 'git commit -m "odd"', './gradlew assembleRelease',
   'SELECT * FROM ideas', 'print("curious")', '=>', '{ }', '</>', 'fun', 'val',
   'class RHine', 'npm run build', 'cargo build', 'go run', 'echo "shipped"',
-  'if (odd) ship()'
+  'if (odd) ship()', 'val idea = "app"', 'dev.run()', 'Text("Made with care")',
+  '@Composable', 'suspend fun main()', 'public static void main',
+  'new RHine().build(idea)', '#include <curiosity>', 'printf("app")',
+  'def build(self, idea):', 'return App(idea, odd=True)', 'package main',
+  'dev := RHine{}', 'const dev = new RHine()', 'console.log("curious")',
+  'tsc: no errors', 'fn main()', 'let dev = RHine::new()', 'WHERE odd = 1',
+  'ORDER BY curiosity', 'void main()', 'runApp(dev.build())',
+  'struct ContentView', '<?php', '$dev->build()', 'exit 0',
+  'backdrop-filter: blur(18px)', '<h1>RHine.</h1>', 'def build(idea)',
+  'local dev = RHine.new()', 'print("shipped")', '01', '&&', '::', '->', '...'
 ];
 
 function useCodeTrail(){

@@ -56,7 +56,8 @@
 /* Two 1px linear gradients tiled at 52px draw the grid; the pan moves
    exactly one cell per loop, so it never jumps. The grid is masked so
    it fades out toward the edges instead of reading like a spreadsheet.
-   Faint code columns drift slowly behind it, also masked. */
+   Faint code columns scroll upward forever behind it, fading at the
+   top and bottom through the same kind of mask. */
 .pointer-glow, .aurora, .cursor-aura{ display: none !important; }
 .code-bg{ position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .code-grid{
@@ -82,32 +83,42 @@
 .code-rain{
   position: absolute; inset: 0; display: flex; justify-content: space-between;
   padding: 0 3%;
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 65%, transparent 96%);
-  mask-image: linear-gradient(180deg, transparent, #000 12%, #000 65%, transparent 96%);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 15%, #000 85%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 15%, #000 85%, transparent);
 }
 .code-col{
   display: flex; flex-direction: column; gap: 20px;
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 11px; line-height: 1.6; white-space: nowrap;
   color: rgba(126, 232, 199, .22);
-  animation: rainDrift 28s ease-in-out infinite alternate;
+  will-change: transform;
+  animation: rainScroll 48s linear infinite;
 }
-.code-col:nth-child(2n){ animation-duration: 36s; animation-delay: -6s; color: rgba(130, 170, 255, .18); }
-.code-col:nth-child(3n){ animation-duration: 44s; animation-delay: -12s; }
-@keyframes rainDrift{ from{ transform: translateY(-24px); opacity: .7; } to{ transform: translateY(24px); opacity: 1; } }
+.code-col:nth-child(2n){ animation-duration: 62s; color: rgba(130, 170, 255, .18); }
+.code-col:nth-child(3n){ animation-duration: 74s; }
+.code-col:nth-child(4n){ animation-duration: 56s; animation-delay: -20s; }
+.code-col:nth-child(5n){ animation-duration: 68s; animation-delay: -32s; }
+.code-col:nth-child(6n){ animation-duration: 52s; animation-delay: -10s; }
+.code-col:nth-child(7n){ animation-duration: 80s; animation-delay: -44s; }
+.code-col:nth-child(8n){ animation-duration: 58s; animation-delay: -26s; }
+/* Each column renders its lines twice, so scrolling up by exactly
+   half its height loops seamlessly — an endless, fading scroll. */
+@keyframes rainScroll{ from{ transform: translateY(0); } to{ transform: translateY(-50%); } }
 
 /* ——— Code trail behind the pointer ——— */
-/* Words spawn along the pointer path, spaced by distance travelled
-   (not by time), drift a little and fade out in under a second.
-   Light, fast, capped at 20 live tokens. */
-.code-trail{ position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+/* Plain code text only — no chip, no background, no border, no shadow
+   box. The layer sits at z-index 0, below main / footer (z-index 1),
+   so tokens show only on the site background, never over the cards,
+   the avatar or the language capsules. Words spawn along the pointer
+   path, spaced by distance travelled, drift a little and fade out in
+   under a second. Light, fast, capped at 20 live tokens. */
+.code-trail{ position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .code-token{
   position: absolute;
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 12px; font-weight: 600; line-height: 1.3; white-space: nowrap;
-  color: #7ee8c7; background: rgba(12, 21, 18, .88);
-  border: 1px solid rgba(46, 196, 166, .35); border-radius: 7px; padding: 3px 8px;
-  box-shadow: 0 8px 20px -8px rgba(6, 30, 22, .6);
+  color: #7ee8c7;
+  text-shadow: 0 0 12px rgba(46, 196, 166, .3);
   animation: tokenFloat .85s cubic-bezier(.22, 1, .36, 1) forwards;
   will-change: transform, opacity;
 }
@@ -124,11 +135,11 @@
       linear-gradient(to bottom, rgba(13, 122, 104, .1) 1px, transparent 1px);
   }
   .code-col{ color: rgba(13, 122, 104, .3); }
-  .code-token{ color: #0d7a68; background: rgba(255, 255, 255, .92); border-color: rgba(13, 122, 104, .3); }
+  .code-token{ color: #0d7a68; text-shadow: 0 0 12px rgba(13, 122, 104, .18); }
   .code-token.alt{ color: #3a5fd9; }
 }
 @media (max-width: 640px){
   .code-grid{ background-size: 40px 40px; }
-  .code-col:nth-child(n+4){ display: none; }
-  .code-token{ font-size: 11px; padding: 2px 7px; }
+  .code-col:nth-child(n+5){ display: none; }
+  .code-token{ font-size: 11px; }
 }
