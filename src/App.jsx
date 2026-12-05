@@ -7,13 +7,13 @@ import usePageEffects from './hooks/usePageEffects.js'
   function App(){
     usePageEffects();
     var year = new Date().getFullYear();
-    return <div>
+    return <div className="page">
         <div className="pointer-glow" id="pointerGlow" aria-hidden="true"></div>
         <main id="top" className="wrap">
           <div className="hero glass" data-reveal="">
             <div className="hero-grid">
               <Avatar />
-              <div>
+              <div className="hero-text">
                 <NameRunner />
                 <p className="lead" data-txt="">
                   <strong>Android developer</strong> turning strange little ideas into <strong>curious apps</strong> — a bit odd, a bit wonderful, and always made with care.
