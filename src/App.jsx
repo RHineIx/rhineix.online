@@ -24,7 +24,7 @@ import useCodeTrail from './hooks/useCodeTrail.js'
           <div className="code-grid"></div>
           <div className="code-rain">
             {RAIN_COLS.map(function(col, ci){
-              return <div key={ci} className={'code-col col-' + (ci + 1)}>{[...col, ...col, ...col, ...col].map(function(line, li){ var k = ((li % col.length) + ci * 3) % 8; return <span key={li} className={'c' + k}>{line}</span>; })}</div>;
+              return <div key={ci} className={'code-col col-' + (ci + 1)}>{[...col, ...col, ...col, ...col].map(function(line, li){ return <span key={li}>{line}</span>; })}</div>;
             })}
           </div>
         </div>
