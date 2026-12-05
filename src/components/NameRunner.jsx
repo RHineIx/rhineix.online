@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { SNIPPETS, GLYPHS, REDUCED, highlight } from '../data.js'
 
 
@@ -7,16 +7,48 @@ import { SNIPPETS, GLYPHS, REDUCED, highlight } from '../data.js'
   function NameRunner(){
     var _letters = useState(NAME_CHARS.map(function(ch){ return { ch: ch, scr: false }; }));
     var letters = _letters[0], setLetters = _letters[1];
-    var _open = useState(false); var open = _open[0], setOpen = _open[1];
-    var _file = useState('RHine.kt'); var file = _file[0], setFile = _file[1];
-    var _status = useState('ready'); var status = _status[0], setStatus = _status[1];
+    // On desktop the terminal is docked in the hero from the start, so it
+    // opens pre-filled with the first snippet (typed, "✓ done") and the
+    // first click moves on to the next snippet. On mobile it stays hidden
+    // until the name is clicked, exactly as before.
+    var DESKTOP = typeof window !== 'undefined' && window.matchMedia('(min-width:1024px)').matches;
+    var _open = useState(DESKTOP); var open = _open[0], setOpen = _open[1];
+    var _file = useState(DESKTOP ? SNIPPETS[0].file : 'RHine.kt'); var file = _file[0], setFile = _file[1];
+    var _status = useState(DESKTOP ? '✓ done' : 'ready'); var status = _status[0], setStatus = _status[1];
     var _statusRun = useState(false); var statusRun = _statusRun[0], setStatusRun = _statusRun[1];
     var _typed = useState(''); var typed = _typed[0], setTyped = _typed[1];
-    var _finalHtml = useState(null); var finalHtml = _finalHtml[0], setFinalHtml = _finalHtml[1];
-    var _output = useState(''); var output = _output[0], setOutput = _output[1];
-    var _caret = useState(true); var caret = _caret[0], setCaret = _caret[1];
+    var _finalHtml = useState(DESKTOP ? highlight(SNIPPETS[0].code) : null); var finalHtml = _finalHtml[0], setFinalHtml = _finalHtml[1];
+    var _output = useState(DESKTOP ? SNIPPETS[0].out : ''); var output = _output[0], setOutput = _output[1];
+    var _caret = useState(!DESKTOP); var caret = _caret[0], setCaret = _caret[1];
     var runningRef = useRef(false);
-    var stepRef = useRef(0);
+    var stepRef = useRef(DESKTOP ? 1 : 0);
+    var everOpenedRef = useRef(DESKTOP);
+
+    // If the page loads narrow and later grows to desktop width, dock the
+    // terminal then too (only if the name was never clicked).
+    useEffect(function(){
+      var mq = window.matchMedia('(min-width:1024px)');
+      function onChange(e){
+        if (e.matches && !everOpenedRef.current){
+          everOpenedRef.current = true;
+          stepRef.current = 1;
+          setOpen(true);
+          setFile(SNIPPETS[0].file);
+          setStatus('✓ done');
+          setStatusRun(false);
+          setOutput(SNIPPETS[0].out);
+          setCaret(false);
+          setFinalHtml(highlight(SNIPPETS[0].code));
+          setTyped('');
+        }
+      }
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else mq.addListener(onChange);
+      return function(){
+        if (mq.removeEventListener) mq.removeEventListener('change', onChange);
+        else mq.removeListener(onChange);
+      };
+    }, []);
 
     function scrambleLetters(done){
       if (REDUCED){ done(); return; }
@@ -70,6 +102,7 @@ import { SNIPPETS, GLYPHS, REDUCED, highlight } from '../data.js'
     function run(){
       if (runningRef.current) return;
       runningRef.current = true;
+      everOpenedRef.current = true;
       var snippet = SNIPPETS[stepRef.current % SNIPPETS.length];
       stepRef.current++;
       setOpen(true);
