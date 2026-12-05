@@ -7,7 +7,7 @@ import usePageEffects from './hooks/usePageEffects.js'
   function App(){
     usePageEffects();
     var year = new Date().getFullYear();
-    return <div>
+    return <div className="page">
         <div className="pointer-glow" id="pointerGlow" aria-hidden="true"></div>
         <main id="top" className="wrap">
           <div className="hero glass" data-reveal="">

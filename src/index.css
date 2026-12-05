@@ -320,6 +320,51 @@
   ::selection{background:color-mix(in srgb, var(--accent) 28%, transparent); color:var(--ink)}
   .noscript-note{max-width:880px; margin:40px auto; padding:0 20px; color:var(--muted); font-size:15px; text-align:center}
 
+  /* Desktop (1024px and up) — widen the column, scale the hero and
+     capsules up, centre the page vertically, and let the skills band
+     run full-bleed. Phones and tablets keep the layout exactly as-is. */
+  @media (min-width:1024px){
+    /* The 100vw breakout below can overflow by a scrollbar's width on
+       screens where the page scrolls; keep the page from ever scrolling
+       sideways on desktop. */
+    body{overflow-x:hidden}
+    .wrap{max-width:1200px}
+    /* The page fills the viewport; when the content is shorter than the
+       screen, main stretches and centres it, so the footer lands at the
+       bottom instead of floating mid-screen. On short screens the page
+       simply grows taller than the viewport and flows as before. */
+    .page{display:flex; flex-direction:column; min-height:100vh}
+    .page main{flex:1; display:flex; flex-direction:column; justify-content:safe center}
+    .hero{margin-top:40px; padding:44px 40px 40px}
+    .hero-grid{grid-template-columns:160px 1fr; gap:32px}
+    .avatar-frame{width:160px; height:160px; border-radius:32px}
+    h1{font-size:clamp(40px,5.5vw,60px)}
+    .name-prompt{font-size:clamp(24px,3vw,32px)}
+    .lead{font-size:20px}
+    .lang-cap{padding:10px 20px 10px 11px; gap:12px}
+    .cap-badge{width:40px; height:40px}
+    .cap-badge i{font-size:22px}
+    .cap-badge i.devicon-rust-original{font-size:25px}
+    .cap-name{font-size:16px}
+    /* Skills band breaks out of the centred column to span the whole
+       viewport; the heading and hint keep the hero column's alignment,
+       while the marquee rows run edge to edge and fade at the screen
+       edges through the existing mask. flex:none keeps the band from
+       shrinking back into the column inside the flex-column main. */
+    section#skills{
+      width:100vw; margin-left:calc(50% - 50vw); flex:none;
+      border-radius:0;
+      padding-left:max(28px, calc((100vw - 1200px)/2 + 28px));
+      padding-right:max(28px, calc((100vw - 1200px)/2 + 28px));
+    }
+    section#skills .lang-marquee{
+      width:100vw; margin-left:calc(50% - 50vw);
+    }
+    /* Footer hairline spans the column, not the whole screen */
+    footer{border-top:0}
+    .foot{border-top:1px solid var(--line); padding-top:20px}
+  }
+
   @media (max-width:640px){
     .pointer-glow{width:400px; height:400px}
     .hero{margin-top:20px; padding:26px 20px 24px; border-radius:24px}
