@@ -82,12 +82,13 @@
 @keyframes gridPanSlow{ to{ background-position: 260px 260px; } }
 .code-rain{
   position: absolute; inset: 0; display: flex; justify-content: space-between;
+  align-items: flex-start;
   padding: 0 3%;
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 15%, #000 85%, transparent);
   mask-image: linear-gradient(180deg, transparent, #000 15%, #000 85%, transparent);
 }
 .code-col{
-  display: flex; flex-direction: column; gap: 20px;
+  display: flex; flex-direction: column; gap: 20px; flex: none; height: max-content;
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 11px; line-height: 1.6; white-space: nowrap;
   color: rgba(126, 232, 199, .22);
@@ -101,9 +102,14 @@
 .code-col:nth-child(6n){ animation-duration: 52s; animation-delay: -10s; }
 .code-col:nth-child(7n){ animation-duration: 80s; animation-delay: -44s; }
 .code-col:nth-child(8n){ animation-duration: 58s; animation-delay: -26s; }
-/* Each column renders its lines twice, so scrolling up by exactly
-   half its height loops seamlessly — an endless, fading scroll. */
-@keyframes rainScroll{ from{ transform: translateY(0); } to{ transform: translateY(-50%); } }
+/* Perfect endless scroll: each column renders its lines three times,
+   so scrolling up by exactly one third of its height loops seamlessly.
+   The old jump came from the flex row stretching each column to the
+   viewport height, so -50% no longer matched the content height.
+   align-items: flex-start + height: max-content fixes that: the
+   column height is now its content height, and -33.3333% is exactly
+   one copy. */
+@keyframes rainScroll{ from{ transform: translateY(0); } to{ transform: translateY(-33.3333%); } }
 
 /* ——— Code trail behind the pointer ——— */
 /* Plain code text only — no chip, no background, no border, no shadow

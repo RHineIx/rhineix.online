@@ -21,7 +21,10 @@ var TOKENS = [
   'ORDER BY curiosity', 'void main()', 'runApp(dev.build())',
   'struct ContentView', '<?php', '$dev->build()', 'exit 0',
   'backdrop-filter: blur(18px)', '<h1>RHine.</h1>', 'def build(idea)',
-  'local dev = RHine.new()', 'print("shipped")', '01', '&&', '::', '->', '...'
+  'local dev = RHine.new()', 'print("shipped")', '01', '&&', '::', '->', '...',
+  "' OR 1=1 --", '<script>alert(1)</script>', '0xDEADBEEF', '> ROOT ACCESS',
+  'rm -rf /', '// buffer overflow', '> bypassing firewall...', '0x41414141',
+  'CVE-2021-44228', '> ACCESS GRANTED', '// rootkit loaded', '// [REDACTED]'
 ];
 
 function useCodeTrail(){

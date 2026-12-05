@@ -14,7 +14,7 @@ import { ROWS, REDUCED } from '../data.js'
     var wrapRef = useRef(null);
     var trackRefs = useRef([]);
     var rowsRef = useRef([]);
-    var dragRef = useRef({ dragging: false, hovering: false, lastX: 0, lastInteract: 0 });
+    var dragRef = useRef({ dragging: false, hovering: false, lastX: 0, lastInteract: 0, speedFactor: 0 });
 
     function wrapPos(r){
       if (!r.half) return;
@@ -42,8 +42,15 @@ import { ROWS, REDUCED } from '../data.js'
         var dt = Math.min((now - lastT) / 1000, 0.05);
         lastT = now;
         var d = dragRef.current;
-        if (!d.dragging && !d.hovering && now - d.lastInteract > 2000){
-          rows.forEach(function(r){ r.pos -= r.dir * r.speed * dt; wrapPos(r); });
+        // Resume almost immediately after the pointer leaves: 250ms,
+        // down from 2000ms. speedFactor ramps the drift back up (and
+        // eases it down while hovering / dragging) so the resume is
+        // smooth instead of jumping straight to full speed.
+        var active = !d.dragging && !d.hovering && now - d.lastInteract > 250;
+        var target = active ? 1 : 0;
+        d.speedFactor += (target - d.speedFactor) * Math.min(1, dt * 7);
+        if (d.speedFactor > 0.01){
+          rows.forEach(function(r){ r.pos -= r.dir * r.speed * d.speedFactor * dt; wrapPos(r); });
           renderRows();
         }
         raf = requestAnimationFrame(frame);
@@ -93,5 +100,5 @@ import { ROWS, REDUCED } from '../data.js'
         })}
       </div>;
   }
-  
-export default LangMarquee
+
+  export default LangMarquee

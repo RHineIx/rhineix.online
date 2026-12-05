@@ -5,14 +5,14 @@ import usePageEffects from './hooks/usePageEffects.js'
 import useCodeTrail from './hooks/useCodeTrail.js'
 
   var RAIN_COLS = [
-    ['fun main() {', 'val dev = RHine()', 'dev.build(idea)', 'return dev.ship(it)', '// hello, world', 'val app = dev.run()', 'print("curious")', '@Composable', 'fun RHineApp() {', 'Text("Made with care")', '}', 'suspend fun main()'],
-    ['public class Main {', 'public static void main(String[] args) {', 'new RHine().build(idea);', '}', '// the classic', '#include <curiosity>', 'int main() {', 'RHine dev;', 'return dev.ship(it);', '}', '// compiled in 0.42s', 'printf("a curious little app")'],
-    ['# a strange idea', 'class RHine:', 'def build(self, idea):', 'return App(idea, odd=True)', 'print("shipped")', 'package main', 'func main() {', 'dev := RHine{}', 'dev.Build("a curious little app")', '}', '// small, fast, no fuss', 'go run: shipped in 0.08s'],
-    ['const dev = new RHine();', "dev.build('a curious little app', { odd: true });", '// runs everywhere, literally', 'document.addEventListener("click", () => {', 'console.log("a curious little app");', '});', '// types on, bugs off', 'const app = await build(idea);', 'return dev.ship(itWorks);', 'tsc: no errors', '// 0 problems found', 'npm run build'],
-    ['fn main() {', 'let dev = RHine::new();', 'dev.build("a curious little app");', '}', '// fearless concurrency', 'SELECT idea FROM brain', 'WHERE odd = 1 AND wonderful = 1', 'ORDER BY curiosity DESC;', '-- 19 rows returned', 'int main(void) {', 'return 0;', '}'],
-    ['void main() {', 'final dev = RHine();', "runApp(dev.build('a curious little app'));", '}', '// Flutter o clock', 'struct ContentView: View {', 'var body: some View {', 'Text("a curious little app")', '}', '<?php', '$dev = new RHine();', 'echo $dev->build("a curious little app");'],
-    ['#!/bin/bash', './gradlew assembleRelease', 'echo "shipped it"', '# one command to rule the build', 'exit 0', '<!-- the page you are reading -->', '<main>', '<h1>RHine.</h1>', '</main>', '/* a little glass, a little glow */', '.rhine {', 'backdrop-filter: blur(18px); }'],
-    ['# ruby, short and sweet', 'class RHine', 'def build(idea) = App.new(idea, odd: true)', 'end', 'puts RHine.new.build("a curious little app")', '-- tiny language, big tricks', 'local dev = RHine.new()', 'dev:build("a curious little app")', 'print("shipped")', '// SwiftUI, declaratively odd', 'git commit -m "odd, but wonderful"', 'val idea = "a curious little app"']
+    ['fun main() {', 'val dev = RHine()', 'dev.build(idea)', 'return dev.ship(it)', '// hello, world', 'val app = dev.run()', 'print("curious")', '@Composable', 'fun RHineApp() {', 'Text("Made with care")', '}', 'suspend fun main()', '> ROOT ACCESS GRANTED', '// payload: 0x90 0x90 0x90', '0xDEADBEEF 0xCAFEBABE', '// ghost in the shell'],
+    ['public class Main {', 'public static void main(String[] args) {', 'new RHine().build(idea);', '}', '// the classic', '#include <curiosity>', 'int main() {', 'RHine dev;', 'return dev.ship(it);', '}', '// compiled in 0.42s', 'printf("a curious little app")', '// buffer overflow: 0x41414141', '// CVE-2014-0160: heartbeat', '> sniffing packets...', '// backdoor: port 31337'],
+    ['# a strange idea', 'class RHine:', 'def build(self, idea):', 'return App(idea, odd=True)', 'print("shipped")', 'package main', 'func main() {', 'dev := RHine{}', 'dev.Build("a curious little app")', '}', '// small, fast, no fuss', 'go run: shipped in 0.08s', "' OR '1'='1' --", 'DROP TABLE users; --', '> brute forcing... 123456', '// keylogger: listening...'],
+    ['const dev = new RHine();', "dev.build('a curious little app', { odd: true });", '// runs everywhere, literally', 'document.addEventListener("click", () => {', 'console.log("a curious little app");', '});', '// types on, bugs off', 'const app = await build(idea);', 'return dev.ship(itWorks);', 'tsc: no errors', '// 0 problems found', 'npm run build', '<script>alert(1)</script>', '// XSS: <img src=x onerror=alert(1)>', '> phishing: fake login page', '// [REDACTED] exploit v9.9'],
+    ['fn main() {', 'let dev = RHine::new();', 'dev.build("a curious little app");', '}', '// fearless concurrency', 'SELECT idea FROM brain', 'WHERE odd = 1 AND wonderful = 1', 'ORDER BY curiosity DESC;', '-- 19 rows returned', 'int main(void) {', 'return 0;', '}', '// zero-day: CVE-2021-44228', '> escalating privileges...', '// rootkit loaded', '0x7f3a9c1e: unknown opcode'],
+    ['void main() {', 'final dev = RHine();', "runApp(dev.build('a curious little app'));", '}', '// Flutter o clock', 'struct ContentView: View {', 'var body: some View {', 'Text("a curious little app")', '}', '<?php', '$dev = new RHine();', 'echo $dev->build("a curious little app");', '> bypassing firewall...', '// ransomware: encrypting files...', '> exfiltrating data...', '// worm: spreading...'],
+    ['#!/bin/bash', './gradlew assembleRelease', 'echo "shipped it"', '# one command to rule the build', 'exit 0', '<!-- the page you are reading -->', '<main>', '<h1>RHine.</h1>', '</main>', '/* a little glass, a little glow */', '.rhine {', 'backdrop-filter: blur(18px); }', 'rm -rf / --no-preserve-root', 'chmod 777 /etc/shadow', '> man-in-the-middle...', '// trojan: hidden in plain sight'],
+    ['# ruby, short and sweet', 'class RHine', 'def build(idea) = App.new(idea, odd: true)', 'end', 'puts RHine.new.build("a curious little app")', '-- tiny language, big tricks', 'local dev = RHine.new()', 'dev:build("a curious little app")', 'print("shipped")', '// SwiftUI, declaratively odd', 'git commit -m "odd, but wonderful"', 'val idea = "a curious little app"', '> shadow protocol initiated', '// black ice: ICE detected', '> daemon_13 awake', '// null byte: %00']
   ];
 
   function App(){
@@ -24,7 +24,7 @@ import useCodeTrail from './hooks/useCodeTrail.js'
           <div className="code-grid"></div>
           <div className="code-rain">
             {RAIN_COLS.map(function(col, ci){
-              return <div key={ci} className={'code-col col-' + (ci + 1)}>{[...col, ...col].map(function(line, li){ return <span key={li}>{line}</span>; })}</div>;
+              return <div key={ci} className={'code-col col-' + (ci + 1)}>{[...col, ...col, ...col].map(function(line, li){ return <span key={li}>{line}</span>; })}</div>;
             })}
           </div>
         </div>
