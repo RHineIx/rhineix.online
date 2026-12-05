@@ -139,14 +139,16 @@ body{ -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 .code-col:nth-child(6n){ animation-duration: 52s; animation-delay: -10s; }
 .code-col:nth-child(7n){ animation-duration: 80s; animation-delay: -44s; }
 .code-col:nth-child(8n){ animation-duration: 58s; animation-delay: -26s; }
-/* Perfect endless scroll: each column renders its lines three times,
-   so scrolling up by exactly one third of its height loops seamlessly.
-   The old jump came from the flex row stretching each column to the
-   viewport height, so -50% no longer matched the content height.
-   align-items: flex-start + height: max-content fixes that: the
-   column height is now its content height, and -33.3333% is exactly
-   one copy. */
-@keyframes rainScroll{ from{ transform: translateY(0); } to{ transform: translateY(-33.3333%); } }
+/* Perfect endless scroll with no beginning and no end: each column
+   renders its lines four times (20 lines per copy, ~3000px tall) and
+   scrolls up by exactly one quarter of its height, so the loop is
+   seamless — and even at the far end of the loop three whole copies
+   (~2250px) still cover the screen, so no empty gap ever opens at
+   the bottom, on any screen height. The old gap came from the
+   columns being shorter than tall viewports once scrolled up.
+   align-items: flex-start + height: max-content keeps the column
+   height equal to its content height, so -25% is exactly one copy. */
+@keyframes rainScroll{ from{ transform: translateY(0); } to{ transform: translateY(-25%); } }
 
 /* ——— Code trail behind the pointer ——— */
 /* Plain code text only — no chip, no background, no border, no shadow
