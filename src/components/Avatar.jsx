@@ -4,22 +4,22 @@ import { REDUCED } from '../data.js'
 
   function Avatar(){
     var frameRef = useRef(null);
-    function boing(){
+    function pop(){
       if (REDUCED) return;
       var el = frameRef.current;
       if (!el) return;
-      el.classList.remove('boing');
+      el.classList.remove('pop');
       void el.offsetWidth;
-      el.classList.add('boing');
+      el.classList.add('pop');
     }
-    return <div className="avatar-frame" ref={frameRef} role="button" tabIndex="0" title="Boing!"
-           aria-label="RHine's profile picture — tap it for a springy surprise"
-           onClick={boing}
-           onKeyDown={function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); boing(); } }}
-           onAnimationEnd={function(){ if (frameRef.current) frameRef.current.classList.remove('boing'); }}>
+    return <div className="avatar-frame" ref={frameRef} role="button" tabIndex="0" title="Pop!"
+           aria-label="RHine's profile picture — tap it and it pops forward"
+           onClick={pop}
+           onKeyDown={function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pop(); } }}
+           onAnimationEnd={function(){ if (frameRef.current) frameRef.current.classList.remove('pop'); }}>
         <img className="avatar" src="/avatar.jpg" alt="RHine's profile picture — a chibi elf character in a fisheye hallway" width="128" height="128" draggable={false} />
       </div>;
   }
 
-  
+
 export default Avatar
