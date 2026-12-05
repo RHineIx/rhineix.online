@@ -8,7 +8,13 @@ import usePageEffects from './hooks/usePageEffects.js'
     usePageEffects();
     var year = new Date().getFullYear();
     return <div className="page">
-        <div className="pointer-glow" id="pointerGlow" aria-hidden="true"></div>
+        <div className="aurora" aria-hidden="true">
+          <span className="aurora-orb orb-a"></span>
+          <span className="aurora-orb orb-b"></span>
+          <span className="aurora-orb orb-c"></span>
+          <span className="aurora-dust"></span>
+        </div>
+        <div className="cursor-aura" id="pointerGlow" aria-hidden="true"></div>
         <main id="top" className="wrap">
           <div className="hero glass" data-reveal="">
             <div className="hero-grid">
@@ -42,5 +48,5 @@ import usePageEffects from './hooks/usePageEffects.js'
       </div>;
   }
 
-  
+
 export default App

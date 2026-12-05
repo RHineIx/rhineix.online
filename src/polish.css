@@ -1,0 +1,149 @@
+/* polish.css — smooth motion + aurora background.
+   Loaded after index.css, so these rules refine it without rewriting it.
+   The old pointer bubble is retired here; see .aurora / .cursor-aura. */
+
+:root{
+  --ease-smooth: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ——— Site-wide smooth motion ——— */
+/* Only the easing / duration is tuned here, never the transition
+   properties themselves, so the reveal and text effects keep working. */
+.hero, section#skills{ transition-timing-function: var(--ease-smooth); }
+.reveal{ transition-duration: .85s; transition-timing-function: var(--ease-smooth); }
+.txt{ transition-duration: .7s; transition-timing-function: var(--ease-smooth); }
+.btn{ transition-duration: .32s; transition-timing-function: var(--ease-smooth); }
+.name-btn{ transition: background .32s var(--ease-smooth), transform .32s var(--ease-smooth); }
+.lang-cap{
+  transition: border-color .25s var(--ease-smooth), box-shadow .25s var(--ease-smooth), transform .35s var(--ease-smooth);
+}
+.lang-cap:hover{ transform: translateY(-2px); }
+.lang-cap:active{ transform: translateY(0) scale(.98); }
+.avatar-frame{ transition: transform .5s var(--ease-smooth), box-shadow .5s var(--ease-smooth); }
+.fx-line{ transition-timing-function: var(--ease-smooth); }
+.code-output.show{ animation: outputIn .45s var(--ease-smooth) both; }
+@keyframes outputIn{ from{ opacity: 0; transform: translateY(6px); } to{ opacity: 1; transform: translateY(0); } }
+
+/* ——— Hero expansion: smooth, no snap ——— */
+/* grid-template-columns is animatable in modern browsers, but only when
+   the track count stays the same. So the desktop grid always has three
+   tracks: the third sits at 0fr while the terminal is closed and grows
+   to 1fr when it exists. Changing 2 tracks to 3 would snap instead. */
+.code-window{ min-width: 0; will-change: transform, opacity; }
+@media (min-width: 1024px){
+  .hero-grid{
+    grid-template-columns: 160px minmax(0, 1fr) minmax(0, 0fr);
+    transition: grid-template-columns .7s cubic-bezier(.22, 1, .36, 1);
+  }
+  .hero-grid:has(.code-window){
+    grid-template-columns: 160px minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .hero-grid .code-window{ animation: codeWindowIn .65s cubic-bezier(.22, 1, .36, 1) both; }
+}
+@keyframes codeWindowIn{
+  from{ opacity: 0; transform: translateX(18px) scale(.985); }
+  to{ opacity: 1; transform: translateX(0) scale(1); }
+}
+@media (max-width: 1023px){
+  .code-window{ animation: codeWindowInMobile .55s cubic-bezier(.22, 1, .36, 1) both; }
+}
+@keyframes codeWindowInMobile{
+  from{ opacity: 0; transform: translateY(12px) scale(.985); }
+  to{ opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ——— Aurora background — replaces the old pointer bubble ——— */
+/* Inspired by silk-aurora / glow-orbs backgrounds: several large,
+   luminous orbs drifting on slow paths, overlapping additively so
+   they bloom where they meet. No single circle, no hard edge — each
+   orb is an irregular, morphing blob, heavily blurred. The cursor
+   layer is a second, brighter orb with a hot core, not a bubble. */
+.pointer-glow{ display: none !important; }
+.aurora{ position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.aurora-orb{
+  position: absolute;
+  border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
+  filter: blur(64px) saturate(1.35);
+  mix-blend-mode: screen;
+  opacity: .55;
+  will-change: transform, border-radius;
+}
+.orb-a{
+  width: 640px; height: 640px; left: -120px; top: -170px;
+  background: radial-gradient(circle at 35% 35%, rgba(46, 196, 166, .9), rgba(13, 122, 104, .35) 55%, transparent 72%);
+  animation: auroraDriftA 34s ease-in-out infinite alternate;
+}
+.orb-b{
+  width: 560px; height: 560px; right: -140px; top: 4%;
+  background: radial-gradient(circle at 60% 40%, rgba(56, 189, 248, .6), rgba(46, 196, 166, .3) 55%, transparent 72%);
+  animation: auroraDriftB 42s ease-in-out infinite alternate;
+}
+.orb-c{
+  width: 480px; height: 480px; left: 38%; bottom: -230px;
+  background: radial-gradient(circle at 50% 50%, rgba(125, 211, 192, .55), rgba(13, 122, 104, .22) 55%, transparent 72%);
+  animation: auroraDriftC 30s ease-in-out infinite alternate;
+}
+@keyframes auroraDriftA{
+  from{ transform: translate(0, 0) rotate(0deg) scale(1); border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%; }
+  to{ transform: translate(90px, 60px) rotate(12deg) scale(1.12); border-radius: 58% 42% 44% 56% / 44% 58% 42% 56%; }
+}
+@keyframes auroraDriftB{
+  from{ transform: translate(0, 0) rotate(0deg) scale(1.05); border-radius: 52% 48% 44% 56% / 48% 56% 44% 52%; }
+  to{ transform: translate(-80px, 90px) rotate(-10deg) scale(.94); border-radius: 44% 56% 58% 42% / 56% 42% 52% 48%; }
+}
+@keyframes auroraDriftC{
+  from{ transform: translate(0, 0) scale(1); border-radius: 48% 52% 56% 44% / 54% 46% 58% 42%; }
+  to{ transform: translate(70px, -70px) scale(1.1); border-radius: 56% 44% 42% 58% / 42% 58% 44% 56%; }
+}
+.aurora-dust{
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 22%, rgba(126, 232, 199, .9), transparent),
+    radial-gradient(1px 1px at 28% 68%, rgba(255, 255, 255, .7), transparent),
+    radial-gradient(1.5px 1.5px at 44% 12%, rgba(126, 232, 199, .7), transparent),
+    radial-gradient(1px 1px at 61% 38%, rgba(255, 255, 255, .6), transparent),
+    radial-gradient(1.5px 1.5px at 74% 72%, rgba(126, 232, 199, .8), transparent),
+    radial-gradient(1px 1px at 86% 18%, rgba(255, 255, 255, .7), transparent),
+    radial-gradient(1px 1px at 93% 55%, rgba(126, 232, 199, .6), transparent),
+    radial-gradient(1.5px 1.5px at 6% 82%, rgba(255, 255, 255, .55), transparent);
+  opacity: .55;
+  animation: dustTwinkle 7s ease-in-out infinite alternate;
+}
+@keyframes dustTwinkle{ from{ opacity: .28; } to{ opacity: .65; } }
+
+/* Cursor aura: a bright core inside a wide halo, driven by the same
+   rAF loop as before (element id="pointerGlow"). It trails the
+   pointer with a lerped transform, so it glides instead of jumping. */
+.cursor-aura{
+  position: fixed; top: 0; left: 0; width: 340px; height: 340px;
+  border-radius: 50%; pointer-events: none; z-index: 0;
+  opacity: 0; transition: opacity .7s ease; will-change: transform;
+}
+.cursor-aura::before{
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle, rgba(46, 196, 166, .55) 0%, rgba(46, 196, 166, .22) 32%, rgba(56, 189, 248, .1) 52%, transparent 68%);
+  filter: blur(18px); mix-blend-mode: screen;
+}
+.cursor-aura::after{
+  content: ""; position: absolute; inset: 34%; border-radius: inherit;
+  background: radial-gradient(circle, rgba(126, 232, 199, .9), rgba(46, 196, 166, .35) 55%, transparent 72%);
+  filter: blur(6px); mix-blend-mode: screen;
+}
+@media (prefers-color-scheme: light){
+  .aurora-orb{ opacity: .32; mix-blend-mode: multiply; }
+  .cursor-aura::before{
+    background: radial-gradient(circle, rgba(13, 122, 104, .35) 0%, rgba(13, 122, 104, .14) 32%, transparent 68%);
+    mix-blend-mode: multiply;
+  }
+  .cursor-aura::after{
+    background: radial-gradient(circle, rgba(13, 122, 104, .5), rgba(13, 122, 104, .2) 55%, transparent 72%);
+    mix-blend-mode: multiply;
+  }
+}
+@media (max-width: 640px){
+  .aurora-orb{ filter: blur(48px) saturate(1.3); }
+  .orb-a{ width: 420px; height: 420px; }
+  .orb-b{ width: 380px; height: 380px; }
+  .orb-c{ width: 340px; height: 340px; }
+  .cursor-aura{ width: 260px; height: 260px; }
+}
