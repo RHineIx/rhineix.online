@@ -24,6 +24,11 @@
 .code-output.show{ animation: outputIn .45s var(--ease-smooth) both; }
 @keyframes outputIn{ from{ opacity: 0; transform: translateY(6px); } to{ opacity: 1; transform: translateY(0); } }
 
+/* ——— No text selection anywhere ——— */
+/* A long press must never open the copy / selection mode, so text
+   selection and the long-press callout are off site-wide. */
+body{ -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
 /* ——— Hero expansion: smooth, no snap ——— */
 /* grid-template-columns is animatable in modern browsers, but only when
    the track count stays the same. So the desktop grid always has three
@@ -53,16 +58,18 @@
 }
 
 /* ——— Avatar: pop forward, no spring ——— */
-/* On tap the face lunges toward you and settles straight back: one
-   smooth rise to scale(1.30) and one smooth return, on the site's
-   no-overshoot ease (cubic-bezier(.22,1,.36,1), whose curve never
-   goes above 1, so it cannot bounce). No rotation, no wobble, no
-   second bounce. The old spring keyframes in index.css are left
-   unused — Avatar.jsx now adds the 'pop' class instead of 'boing'. */
-.avatar-frame.pop .avatar{ animation: avatarPop .6s cubic-bezier(.22, 1, .36, 1) both; }
+/* On tap the face lunges toward you, holds at the peak for a beat,
+   then settles straight back: one smooth rise to scale(1.30), a
+   hold, and one smooth return, on the site's no-overshoot ease
+   (cubic-bezier(.22,1,.36,1), whose curve never goes above 1, so it
+   cannot bounce). No rotation, no wobble, no second bounce. The old
+   spring keyframes in index.css are left unused — Avatar.jsx now
+   adds the 'pop' class instead of 'boing'. */
+.avatar-frame.pop .avatar{ animation: avatarPop .9s cubic-bezier(.22, 1, .36, 1) both; }
 @keyframes avatarPop{
   0%{ transform: scale(1); }
-  38%{ transform: scale(1.30); }
+  28%{ transform: scale(1.30); }
+  62%{ transform: scale(1.30); }
   100%{ transform: scale(1); }
 }
 .avatar-frame.pop{ box-shadow: var(--glass-shadow), 0 16px 36px -14px rgba(16, 30, 24, .25); }
