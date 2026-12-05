@@ -2,19 +2,31 @@ import Avatar from './components/Avatar.jsx'
 import NameRunner from './components/NameRunner.jsx'
 import LangMarquee from './components/LangMarquee.jsx'
 import usePageEffects from './hooks/usePageEffects.js'
+import useCodeTrail from './hooks/useCodeTrail.js'
 
+  var RAIN_COLS = [
+    ['fun main() {', 'val dev = RHine()', 'dev.build(idea)', 'return dev.ship(it)', '// hello, world', 'val app = dev.run()', 'print("curious")'],
+    ['class RHine {', 'fun build(idea) {', 'return App(idea)', '}', '// odd, wonderful', 'val odd = true', 'dev.ship(it)'],
+    ['const app = await build()', 'console.log("made with care")', 'git commit -m "odd"', './gradlew assembleRelease', 'npm run build', 'cargo build', 'go run main.go'],
+    ['SELECT * FROM ideas', 'WHERE odd = 1', 'ORDER BY curiosity', '-- 19 rows returned', 'fun main() = runApp()', 'Text("Made with care")', '}'],
+    ['# a strange idea', 'def build(self, idea):', 'return App(idea)', 'print("shipped")', 'echo "shipped it"', 'exit 0', 'val idea = "app"'],
+    ['// low level, high curiosity', 'int main() {', 'RHine dev;', 'return dev.ship(it)', '}', '// compiled clean', 'fn main() {']
+  ];
 
   function App(){
     usePageEffects();
+    useCodeTrail();
     var year = new Date().getFullYear();
     return <div className="page">
-        <div className="aurora" aria-hidden="true">
-          <span className="aurora-orb orb-a"></span>
-          <span className="aurora-orb orb-b"></span>
-          <span className="aurora-orb orb-c"></span>
-          <span className="aurora-dust"></span>
+        <div className="code-bg" aria-hidden="true">
+          <div className="code-grid"></div>
+          <div className="code-rain">
+            {RAIN_COLS.map(function(col, ci){
+              return <div key={ci} className={'code-col col-' + (ci + 1)}>{col.map(function(line, li){ return <span key={li}>{line}</span>; })}</div>;
+            })}
+          </div>
         </div>
-        <div className="cursor-aura" id="pointerGlow" aria-hidden="true"></div>
+        <div className="code-trail" id="codeTrail" aria-hidden="true"></div>
         <main id="top" className="wrap">
           <div className="hero glass" data-reveal="">
             <div className="hero-grid">
