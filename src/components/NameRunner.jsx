@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef } from 'react'
 import { SNIPPETS, GLYPHS, REDUCED, highlight } from '../data.js'
 
 
@@ -10,6 +10,9 @@ import { SNIPPETS, GLYPHS, REDUCED, highlight } from '../data.js'
     // The terminal stays hidden until the name is clicked, on every
     // screen size — desktop included. It is not pre-filled with the
     // first snippet; the first click types RHine.kt from the start.
+    // The hero expansion is handled in polish.css: the desktop grid
+    // keeps three tracks, the third at 0fr until .code-window exists,
+    // so the change animates instead of snapping.
     var _open = useState(false); var open = _open[0], setOpen = _open[1];
     var _file = useState('RHine.kt'); var file = _file[0], setFile = _file[1];
     var _status = useState('ready'); var status = _status[0], setStatus = _status[1];
@@ -20,29 +23,6 @@ import { SNIPPETS, GLYPHS, REDUCED, highlight } from '../data.js'
     var _caret = useState(true); var caret = _caret[0], setCaret = _caret[1];
     var runningRef = useRef(false);
     var stepRef = useRef(0);
-
-    // On desktop the hero is a three-column split only while the
-    // terminal exists. When it is closed, collapse it to two columns
-    // so the text is not squeezed into the middle with an empty
-    // column on the right. Below 1024px the stylesheet rules apply
-    // untouched.
-    useEffect(function(){
-      var grid = document.querySelector('.hero-grid');
-      if (!grid) return;
-      function apply(){
-        if (!window.matchMedia('(min-width:1024px)').matches){ grid.style.gridTemplateColumns = ''; return; }
-        grid.style.gridTemplateColumns = open ? '160px minmax(0,1.2fr) minmax(0,1fr)' : '160px minmax(0,1fr)';
-      }
-      apply();
-      var mq = window.matchMedia('(min-width:1024px)');
-      if (mq.addEventListener) mq.addEventListener('change', apply);
-      else mq.addListener(apply);
-      return function(){
-        grid.style.gridTemplateColumns = '';
-        if (mq.removeEventListener) mq.removeEventListener('change', apply);
-        else mq.removeListener(apply);
-      };
-    }, [open]);
 
     function scrambleLetters(done){
       if (REDUCED){ done(); return; }
