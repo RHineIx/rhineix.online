@@ -336,7 +336,17 @@
     .page{display:flex; flex-direction:column; min-height:100vh}
     .page main{flex:1; display:flex; flex-direction:column; justify-content:safe center}
     .hero{margin-top:40px; padding:44px 40px 40px}
-    .hero-grid{grid-template-columns:160px 1fr; gap:32px}
+    /* Split hero: avatar + text on the left, the terminal docked on the
+       right. The text wrapper dissolves (display:contents) so the name,
+       lead, meta and terminal all become grid items we can place; the
+       terminal spans the text rows and centres against them. */
+    .hero-grid{grid-template-columns:160px minmax(0,1.2fr) minmax(0,1fr); column-gap:32px; row-gap:0; align-items:start}
+    .hero-grid > .hero-text{display:contents}
+    .hero-grid > .avatar-frame{grid-column:1; grid-row:1}
+    .hero-grid .name-wrap{grid-column:2; grid-row:1}
+    .hero-grid .lead{grid-column:2; grid-row:2}
+    .hero-grid .meta-row{grid-column:2; grid-row:3}
+    .hero-grid .code-window{grid-column:3; grid-row:1 / span 3; margin-top:0; align-self:center}
     .avatar-frame{width:160px; height:160px; border-radius:32px}
     h1{font-size:clamp(40px,5.5vw,60px)}
     .name-prompt{font-size:clamp(24px,3vw,32px)}
@@ -349,16 +359,27 @@
     /* Skills band breaks out of the centred column to span the whole
        viewport; the heading and hint keep the hero column's alignment,
        while the marquee rows run edge to edge and fade at the screen
-       edges through the existing mask. flex:none keeps the band from
-       shrinking back into the column inside the flex-column main. */
+       edges through the mask. flex:none keeps the band from shrinking
+       back into the column inside the flex-column main. On desktop the
+       band is transparent — no glass panel — so the heading and rows
+       float on the page background instead of one heavy rectangle. */
     section#skills{
       width:100vw; margin-left:calc(50% - 50vw); flex:none;
       border-radius:0;
       padding-left:max(28px, calc((100vw - 1200px)/2 + 28px));
       padding-right:max(28px, calc((100vw - 1200px)/2 + 28px));
+      background:transparent;
+      border:0; outline:0; box-shadow:none;
+      -webkit-backdrop-filter:none; backdrop-filter:none;
     }
     section#skills .lang-marquee{
       width:100vw; margin-left:calc(50% - 50vw);
+    }
+    /* Stronger edge fade so half-cut capsules dissolve gracefully at the
+       screen edges instead of showing cut-off text. */
+    .lang-marquee{
+      -webkit-mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
     }
     /* Footer hairline spans the column, not the whole screen */
     footer{border-top:0}
