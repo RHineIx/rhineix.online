@@ -7,48 +7,42 @@ import { SNIPPETS, GLYPHS, REDUCED, highlight } from '../data.js'
   function NameRunner(){
     var _letters = useState(NAME_CHARS.map(function(ch){ return { ch: ch, scr: false }; }));
     var letters = _letters[0], setLetters = _letters[1];
-    // On desktop the terminal is docked in the hero from the start, so it
-    // opens pre-filled with the first snippet (typed, "✓ done") and the
-    // first click moves on to the next snippet. On mobile it stays hidden
-    // until the name is clicked, exactly as before.
-    var DESKTOP = typeof window !== 'undefined' && window.matchMedia('(min-width:1024px)').matches;
-    var _open = useState(DESKTOP); var open = _open[0], setOpen = _open[1];
-    var _file = useState(DESKTOP ? SNIPPETS[0].file : 'RHine.kt'); var file = _file[0], setFile = _file[1];
-    var _status = useState(DESKTOP ? '✓ done' : 'ready'); var status = _status[0], setStatus = _status[1];
+    // The terminal stays hidden until the name is clicked, on every
+    // screen size — desktop included. It is not pre-filled with the
+    // first snippet; the first click types RHine.kt from the start.
+    var _open = useState(false); var open = _open[0], setOpen = _open[1];
+    var _file = useState('RHine.kt'); var file = _file[0], setFile = _file[1];
+    var _status = useState('ready'); var status = _status[0], setStatus = _status[1];
     var _statusRun = useState(false); var statusRun = _statusRun[0], setStatusRun = _statusRun[1];
     var _typed = useState(''); var typed = _typed[0], setTyped = _typed[1];
-    var _finalHtml = useState(DESKTOP ? highlight(SNIPPETS[0].code) : null); var finalHtml = _finalHtml[0], setFinalHtml = _finalHtml[1];
-    var _output = useState(DESKTOP ? SNIPPETS[0].out : ''); var output = _output[0], setOutput = _output[1];
-    var _caret = useState(!DESKTOP); var caret = _caret[0], setCaret = _caret[1];
+    var _finalHtml = useState(null); var finalHtml = _finalHtml[0], setFinalHtml = _finalHtml[1];
+    var _output = useState(''); var output = _output[0], setOutput = _output[1];
+    var _caret = useState(true); var caret = _caret[0], setCaret = _caret[1];
     var runningRef = useRef(false);
-    var stepRef = useRef(DESKTOP ? 1 : 0);
-    var everOpenedRef = useRef(DESKTOP);
+    var stepRef = useRef(0);
 
-    // If the page loads narrow and later grows to desktop width, dock the
-    // terminal then too (only if the name was never clicked).
+    // On desktop the hero is a three-column split only while the
+    // terminal exists. When it is closed, collapse it to two columns
+    // so the text is not squeezed into the middle with an empty
+    // column on the right. Below 1024px the stylesheet rules apply
+    // untouched.
     useEffect(function(){
-      var mq = window.matchMedia('(min-width:1024px)');
-      function onChange(e){
-        if (e.matches && !everOpenedRef.current){
-          everOpenedRef.current = true;
-          stepRef.current = 1;
-          setOpen(true);
-          setFile(SNIPPETS[0].file);
-          setStatus('✓ done');
-          setStatusRun(false);
-          setOutput(SNIPPETS[0].out);
-          setCaret(false);
-          setFinalHtml(highlight(SNIPPETS[0].code));
-          setTyped('');
-        }
+      var grid = document.querySelector('.hero-grid');
+      if (!grid) return;
+      function apply(){
+        if (!window.matchMedia('(min-width:1024px)').matches){ grid.style.gridTemplateColumns = ''; return; }
+        grid.style.gridTemplateColumns = open ? '160px minmax(0,1.2fr) minmax(0,1fr)' : '160px minmax(0,1fr)';
       }
-      if (mq.addEventListener) mq.addEventListener('change', onChange);
-      else mq.addListener(onChange);
+      apply();
+      var mq = window.matchMedia('(min-width:1024px)');
+      if (mq.addEventListener) mq.addEventListener('change', apply);
+      else mq.addListener(apply);
       return function(){
-        if (mq.removeEventListener) mq.removeEventListener('change', onChange);
-        else mq.removeListener(onChange);
+        grid.style.gridTemplateColumns = '';
+        if (mq.removeEventListener) mq.removeEventListener('change', apply);
+        else mq.removeListener(apply);
       };
-    }, []);
+    }, [open]);
 
     function scrambleLetters(done){
       if (REDUCED){ done(); return; }
@@ -102,7 +96,6 @@ import { SNIPPETS, GLYPHS, REDUCED, highlight } from '../data.js'
     function run(){
       if (runningRef.current) return;
       runningRef.current = true;
-      everOpenedRef.current = true;
       var snippet = SNIPPETS[stepRef.current % SNIPPETS.length];
       stepRef.current++;
       setOpen(true);
@@ -130,7 +123,7 @@ import { SNIPPETS, GLYPHS, REDUCED, highlight } from '../data.js'
           </h1>
           <span className="name-hint" aria-hidden="true"><i className="ti ti-pointer"></i> click to run</span>
         </div>
-        {open && 
+        {open &&
         <div className="code-window" aria-live="polite">
           <div className="code-head">
             <span className="win-dot win-r"></span><span className="win-dot win-y"></span><span className="win-dot win-g"></span>
@@ -145,5 +138,5 @@ import { SNIPPETS, GLYPHS, REDUCED, highlight } from '../data.js'
       </>;
   }
 
-  
+
 export default NameRunner
