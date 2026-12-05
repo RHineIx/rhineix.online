@@ -64,7 +64,10 @@ body{ -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
    (cubic-bezier(.22,1,.36,1), whose curve never goes above 1, so it
    cannot bounce). No rotation, no wobble, no second bounce. The old
    spring keyframes in index.css are left unused — Avatar.jsx now
-   adds the 'pop' class instead of 'boing'. */
+   adds the 'pop' class instead of 'boing'. A long press never opens
+   the browser's image menu: the context menu is cancelled in
+   Avatar.jsx and the callout is off here too. */
+.avatar-frame, .avatar{ -webkit-touch-callout: none; }
 .avatar-frame.pop .avatar{ animation: avatarPop .9s cubic-bezier(.22, 1, .36, 1) both; }
 @keyframes avatarPop{
   0%{ transform: scale(1); }
@@ -88,6 +91,41 @@ body{ -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 @media (max-width: 640px){
   .hero{ margin-top: calc(28px + env(safe-area-inset-top, 0px)); }
 }
+
+/* ——— Smooth refresh: no flash, no flicker ——— */
+/* The page fades in on load (so a reload never shows a white flash
+   or a jumping layout) and fades out before unload. The html
+   background matches the theme, and theme-color in index.html
+   colours the browser chrome the same, so there is no white frame
+   around the reload either. overscroll-behavior turns the browser's
+   own pull-to-refresh off, because useSmoothRefresh.js provides its
+   own: pull down from the top, a pill slides in smoothly, release
+   past the threshold and the page fades out and reloads. */
+html{ background: var(--bg); }
+html, body{ overscroll-behavior-y: none; }
+.page{ animation: pageIn .5s var(--ease-smooth) both; }
+@keyframes pageIn{ from{ opacity: 0; } to{ opacity: 1; } }
+.page.leaving{ animation: none; opacity: 0; transition: opacity .3s ease; }
+.ptr-indicator{
+  position: fixed; top: 12px; left: 50%; z-index: 60;
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 999px;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px; font-weight: 600; color: var(--ink-2);
+  pointer-events: none;
+  transform: translate(-50%, -80px); opacity: 0;
+  will-change: transform, opacity;
+}
+.ptr-indicator .ptr-spinner{
+  width: 16px; height: 16px; border-radius: 50%; flex: none;
+  border: 2px solid rgba(46, 196, 166, .25);
+  border-top-color: #2ec4a6;
+}
+.ptr-indicator.ready .ptr-spinner, .ptr-indicator.loading .ptr-spinner{ animation: ptrSpin .7s linear infinite; }
+@keyframes ptrSpin{ to{ transform: rotate(360deg); } }
 
 /* ——— Background: moving, fading code grid ——— */
 /* Two 1px linear gradients tiled at 52px draw the grid; the pan moves

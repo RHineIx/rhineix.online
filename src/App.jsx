@@ -3,6 +3,7 @@ import NameRunner from './components/NameRunner.jsx'
 import LangMarquee from './components/LangMarquee.jsx'
 import usePageEffects from './hooks/usePageEffects.js'
 import useCodeTrail from './hooks/useCodeTrail.js'
+import useSmoothRefresh from './hooks/useSmoothRefresh.js'
 
   var RAIN_COLS = [
     ['fun main() {', 'val dev = RHine()', 'dev.build(idea)', 'return dev.ship(it)', '// hello, world', 'val app = dev.run()', 'print("curious")', '@Composable', 'fun RHineApp() {', 'Text("Made with care")', '}', 'suspend fun main()', '> ROOT ACCESS GRANTED', '// payload: 0x90 0x90 0x90', '0xDEADBEEF 0xCAFEBABE', '// ghost in the shell', 'fun dev() = RHine()', '// no beginning, no end', '> ACCESS GRANTED', 'val x = 0x0'],
@@ -18,6 +19,7 @@ import useCodeTrail from './hooks/useCodeTrail.js'
   function App(){
     usePageEffects();
     useCodeTrail();
+    useSmoothRefresh();
     var year = new Date().getFullYear();
     return <div className="page">
         <div className="code-bg" aria-hidden="true">
@@ -29,6 +31,7 @@ import useCodeTrail from './hooks/useCodeTrail.js'
           </div>
         </div>
         <div className="code-trail" id="codeTrail" aria-hidden="true"></div>
+        <div className="ptr-indicator" id="ptrIndicator" aria-hidden="true"><span className="ptr-spinner"></span><span id="ptrText">Pull to refresh</span></div>
         <main id="top" className="wrap">
           <div className="hero glass" data-reveal="">
             <div className="hero-grid">
