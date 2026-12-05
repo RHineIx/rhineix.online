@@ -139,6 +139,22 @@ body{ -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 .code-col:nth-child(6n){ animation-duration: 52s; animation-delay: -10s; }
 .code-col:nth-child(7n){ animation-duration: 80s; animation-delay: -44s; }
 .code-col:nth-child(8n){ animation-duration: 58s; animation-delay: -26s; }
+/* Every line gets its own muted colour: App.jsx tags each span with
+   c0–c7 (by its position in the column, offset per column), so
+   neighbouring lines never share a colour and the palette cycles
+   like syntax highlighting — teal, blue, purple, pink, green,
+   amber, sky and yellow, all faint so the rain stays a background.
+   The colour is tied to the line's position inside one copy, so
+   every repeated copy has the identical colour sequence and the
+   endless loop stays seamless. */
+.code-col span.c0{ color: rgba(126, 232, 199, .22); }
+.code-col span.c1{ color: rgba(130, 170, 255, .20); }
+.code-col span.c2{ color: rgba(199, 146, 234, .20); }
+.code-col span.c3{ color: rgba(255, 150, 200, .18); }
+.code-col span.c4{ color: rgba(195, 232, 141, .20); }
+.code-col span.c5{ color: rgba(247, 140, 108, .18); }
+.code-col span.c6{ color: rgba(125, 211, 252, .20); }
+.code-col span.c7{ color: rgba(255, 213, 128, .18); }
 /* Perfect endless scroll with no beginning and no end: each column
    renders its lines four times (20 lines per copy, ~3000px tall) and
    scrolls up by exactly one quarter of its height, so the loop is
@@ -180,6 +196,14 @@ body{ -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
       linear-gradient(to bottom, rgba(13, 122, 104, .1) 1px, transparent 1px);
   }
   .code-col{ color: rgba(13, 122, 104, .3); }
+  .code-col span.c0{ color: rgba(13, 122, 104, .38); }
+  .code-col span.c1{ color: rgba(58, 95, 217, .38); }
+  .code-col span.c2{ color: rgba(146, 90, 200, .38); }
+  .code-col span.c3{ color: rgba(200, 80, 140, .35); }
+  .code-col span.c4{ color: rgba(60, 140, 60, .38); }
+  .code-col span.c5{ color: rgba(200, 110, 40, .35); }
+  .code-col span.c6{ color: rgba(40, 120, 180, .38); }
+  .code-col span.c7{ color: rgba(180, 140, 20, .35); }
   .code-token{ color: #0d7a68; text-shadow: 0 0 12px rgba(13, 122, 104, .18); }
   .code-token.alt{ color: #3a5fd9; }
 }
