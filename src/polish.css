@@ -132,17 +132,9 @@ html, body{ overscroll-behavior-y: none; }
    exactly one cell per loop, so it never jumps. The grid is masked so
    it fades out toward the edges instead of reading like a spreadsheet.
    Faint code columns scroll upward forever behind it, fading at the
-   top and bottom through the same kind of mask. The whole layer
-   itself fades out at the very top of the screen, so the empty space
-   above the hero shows the page's clean black gradient, not a
-   black-and-green grid bar: fully transparent at the top edge, fully
-   visible from 120px down. */
+   top and bottom through the same kind of mask. */
 .pointer-glow, .aurora, .cursor-aura{ display: none !important; }
-.code-bg{
-  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 120px);
-  mask-image: linear-gradient(180deg, transparent 0, #000 120px);
-}
+.code-bg{ position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .code-grid{
   position: absolute; inset: -52px;
   background-image:
