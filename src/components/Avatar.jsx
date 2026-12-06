@@ -13,12 +13,12 @@ import { REDUCED } from '../data.js'
       el.classList.add('pop');
     }
     return <div className="avatar-frame" ref={frameRef} role="button" tabIndex="0" title="Pop!"
-           aria-label="RHine's profile picture, Frieren from the anime Frieren — tap it and it pops forward"
+           aria-label="RHine's profile picture, a white horned mask with red drips — tap it and it pops forward"
            onClick={pop}
            onContextMenu={function(e){ e.preventDefault(); }}
            onKeyDown={function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pop(); } }}
            onAnimationEnd={function(){ if (frameRef.current) frameRef.current.classList.remove('pop'); }}>
-        <img className="avatar" src="/avatar.jpg" alt="RHine's profile picture — Frieren, from the anime Frieren" width="128" height="128" draggable={false} />
+        <img className="avatar" src="/avatar.jpg" alt="RHine's profile picture — a white horned mask with red drips on a black background" width="128" height="128" draggable={false} />
       </div>;
   }
 
