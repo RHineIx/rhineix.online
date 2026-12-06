@@ -89,11 +89,14 @@ body{ -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   .hero{ margin-top: calc(48px + env(safe-area-inset-top, 0px)); }
 }
 @media (max-width: 640px){
-  /* Keep negative-z ambient layers above the body background and prevent
-     the hero margin from collapsing through the page to the body. */
-  body{ isolation: isolate; }
-  .page{ display: flow-root; }
-  .hero{ margin-top: calc(28px + env(safe-area-inset-top, 0px)); }
+  /* The hero's top margin used to collapse through the page onto the
+     body, so the fixed green glow ended up as a detached band above
+     the card. Padding never collapses, so the same 28px + safe-area
+     spacing now lives inside .page instead of on the hero's margin.
+     .page stays a flex column and body is left alone, so the glass
+     blur and the ambient glow keep working exactly as before. */
+  .hero{ margin-top: 0; }
+  .page{ padding-top: calc(28px + env(safe-area-inset-top, 0px)); }
 }
 
 /* ——— Smooth refresh: no flash, no flicker ——— */
