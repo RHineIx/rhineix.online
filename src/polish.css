@@ -89,6 +89,10 @@ body{ -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   .hero{ margin-top: calc(48px + env(safe-area-inset-top, 0px)); }
 }
 @media (max-width: 640px){
+  /* Keep negative-z ambient layers above the body background and prevent
+     the hero margin from collapsing through the page to the body. */
+  body{ isolation: isolate; }
+  .page{ display: flow-root; }
   .hero{ margin-top: calc(28px + env(safe-area-inset-top, 0px)); }
 }
 
