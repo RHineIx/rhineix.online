@@ -57,25 +57,9 @@ body{ -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   to{ opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* ——— Avatar: pop forward, no spring ——— */
-/* On tap the face lunges toward you, holds at the peak for a beat,
-   then settles straight back: one smooth rise to scale(1.30), a
-   hold, and one smooth return, on the site's no-overshoot ease
-   (cubic-bezier(.22,1,.36,1), whose curve never goes above 1, so it
-   cannot bounce). No rotation, no wobble, no second bounce. The old
-   spring keyframes in index.css are left unused — Avatar.jsx now
-   adds the 'pop' class instead of 'boing'. A long press never opens
-   the browser's image menu: the context menu is cancelled in
-   Avatar.jsx and the callout is off here too. */
+/* A long press never opens the browser's image menu: the context menu is
+   cancelled in Avatar.jsx and the callout is off here too. */
 .avatar-frame, .avatar{ -webkit-touch-callout: none; }
-.avatar-frame.pop .avatar{ animation: avatarPop .9s cubic-bezier(.22, 1, .36, 1) both; }
-@keyframes avatarPop{
-  0%{ transform: scale(1); }
-  28%{ transform: scale(1.30); }
-  62%{ transform: scale(1.30); }
-  100%{ transform: scale(1); }
-}
-.avatar-frame.pop{ box-shadow: var(--glass-shadow), 0 16px 36px -14px rgba(16, 30, 24, .25); }
 
 /* ——— Top spacing: clear of the browser chrome ——— */
 /* env(safe-area-inset-top) is 0 on desktop and the notch / toolbar
