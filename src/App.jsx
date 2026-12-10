@@ -1,3 +1,4 @@
+import { useState, useEffect, useRef } from 'react'
 import Avatar from './components/Avatar.jsx'
 import NameRunner from './components/NameRunner.jsx'
 import LangMarquee from './components/LangMarquee.jsx'
@@ -21,6 +22,24 @@ import useSmoothRefresh from './hooks/useSmoothRefresh.js'
     useCodeTrail();
     useSmoothRefresh();
     var year = new Date().getFullYear();
+    // Telegram group in the meta row: a plain item exactly like the
+    // others (muted icon + text, no capsule, no blue), with a glass
+    // tooltip on hover / focus / tap. Clicking the label toggles the
+    // tooltip (pinned until outside click or Escape); the document
+    // click effect in usePageEffects scrambles the label like the
+    // other meta-row texts, while the tooltip text itself is skipped.
+    var tgRef = useRef(null);
+    var _tgOpen = useState(false); var tgOpen = _tgOpen[0], setTgOpen = _tgOpen[1];
+    var _tgHover = useState(false); var tgHover = _tgHover[0], setTgHover = _tgHover[1];
+    useEffect(function(){
+      if (!tgOpen) return;
+      function onDocClick(e){ if (tgRef.current && !tgRef.current.contains(e.target)) setTgOpen(false); }
+      function onKey(e){ if (e.key === 'Escape') setTgOpen(false); }
+      document.addEventListener('click', onDocClick);
+      document.addEventListener('keydown', onKey);
+      return function(){ document.removeEventListener('click', onDocClick); document.removeEventListener('keydown', onKey); };
+    }, [tgOpen]);
+    var showTip = tgOpen || tgHover;
     return <div className="page">
         <div className="code-bg" aria-hidden="true">
           <div className="code-grid"></div>
@@ -43,6 +62,15 @@ import useSmoothRefresh from './hooks/useSmoothRefresh.js'
                 </p>
                 <div className="meta-row" data-txt="">
                   <span><i className="ti ti-map-pin" aria-hidden="true"></i> Moscow</span>
+                  <span className="meta-tg-wrap" ref={tgRef} onMouseEnter={function(){ setTgHover(true); }} onMouseLeave={function(){ setTgHover(false); }} style={{ position: 'relative' }}>
+                    <span className="meta-tg" role="button" tabIndex={0} aria-haspopup="true" aria-expanded={tgOpen} onClick={function(){ setTgOpen(!tgOpen); }} onKeyDown={function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); setTgOpen(!tgOpen); } }}>
+                      <i className="ti ti-brand-telegram" aria-hidden="true"></i> RHine's Archive
+                    </span>
+                    <span className="meta-tg-tip" role="tooltip" style={{ display: 'block', position: 'absolute', bottom: 'calc(100% + 10px)', left: 0, zIndex: 20, width: '260px', maxWidth: '78vw', padding: '12px 14px', borderRadius: '14px', background: 'var(--glass-bg-strong)', border: '1px solid var(--glass-border)', boxShadow: 'var(--glass-shadow)', WebkitBackdropFilter: 'blur(18px) saturate(160%)', backdropFilter: 'blur(18px) saturate(160%)', color: 'var(--ink)', fontSize: '13px', lineHeight: 1.55, textAlign: 'left', whiteSpace: 'normal', opacity: showTip ? 1 : 0, visibility: showTip ? 'visible' : 'hidden', transform: showTip ? 'translateY(0)' : 'translateY(4px)', transition: 'opacity .18s ease, transform .18s ease, visibility .18s', pointerEvents: showTip ? 'auto' : 'none' }}>
+                      <span style={{ display: 'block', color: 'var(--ink-2)' }}>My Telegram archive — repos, bots, books &amp; finds.</span>
+                      <a href="https://t.me/RHineArchive" target="_blank" rel="noreferrer" style={{ color: 'var(--accent)', fontWeight: 600, textDecoration: 'none' }}>Open on Telegram ↗</a>
+                    </span>
+                  </span>
                   <span><i className="ti ti-code" aria-hidden="true"></i> Kotlin · Java · C++ · Python · Dart</span>
                   <span><i className="ti ti-device-mobile" aria-hidden="true"></i> {'Android apps & odd ideas'}</span>
                 </div>
