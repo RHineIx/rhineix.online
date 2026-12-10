@@ -114,7 +114,12 @@ import { GLYPHS, REDUCED } from '../data.js'
           var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
           var n;
           while ((n = walker.nextNode())){
-            if (n.nodeValue && n.nodeValue.trim()) nodes.push(n);
+            if (n.nodeValue && n.nodeValue.trim()){
+              // The Telegram tooltip lives inside the meta-row item, but
+              // its text must never scramble with the label.
+              if (n.parentElement && n.parentElement.closest && n.parentElement.closest('.meta-tg-tip')) continue;
+              nodes.push(n);
+            }
           }
           return nodes;
         }
