@@ -14,6 +14,12 @@ import { SNIPPETS, GLYPHS, REDUCED, highlight } from '../data.js'
     // keeps three tracks, the third at 0fr until .code-window exists,
     // so the change animates instead of snapping.
     var _open = useState(false); var open = _open[0], setOpen = _open[1];
+    // The terminal hint (the blinking >_ before the name, and the
+    // "click to run" note) is shown only until the first click, then
+    // it disappears for good — the terminal itself is the hint after
+    // that. The blink reuses the cursorBlink keyframes from index.css,
+    // so prefers-reduced-motion still turns it off.
+    var _hint = useState(true); var showHint = _hint[0], setShowHint = _hint[1];
     var _file = useState('RHine.kt'); var file = _file[0], setFile = _file[1];
     var _status = useState('ready'); var status = _status[0], setStatus = _status[1];
     var _statusRun = useState(false); var statusRun = _statusRun[0], setStatusRun = _statusRun[1];
@@ -79,6 +85,7 @@ import { SNIPPETS, GLYPHS, REDUCED, highlight } from '../data.js'
       var snippet = SNIPPETS[stepRef.current % SNIPPETS.length];
       stepRef.current++;
       setOpen(true);
+      setShowHint(false);
       setFile(snippet.file);
       setStatus('compiling…');
       setStatusRun(true);
@@ -94,14 +101,14 @@ import { SNIPPETS, GLYPHS, REDUCED, highlight } from '../data.js'
           <h1>
             <button type="button" className="name-btn" id="nameBtn" onClick={run}
                     aria-label="RHine. — click to run the code" title="Click to run">
-              <span className="name-prompt" aria-hidden="true">{'>_'}</span>
+              {showHint && <span className="name-prompt" aria-hidden="true" style={{ animation: 'cursorBlink 1.1s steps(1) infinite' }}>{'>_'}</span>}
               <span className="name-text" aria-hidden="true">{letters.map(function(l, i){
                 return <span key={i} className={'ltr' + (l.scr ? ' scrambling' : '') + (l.ch === '.' ? ' period' : '')}>{l.ch}</span>;
               })}</span>
               <span className="name-cursor" aria-hidden="true"></span>
             </button>
           </h1>
-          <span className="name-hint" aria-hidden="true"><i className="ti ti-pointer"></i> click to run</span>
+          {showHint && <span className="name-hint" aria-hidden="true"><i className="ti ti-pointer"></i> click to run</span>}
         </div>
         {open &&
         <div className="code-window" aria-live="polite">
@@ -117,6 +124,5 @@ import { SNIPPETS, GLYPHS, REDUCED, highlight } from '../data.js'
         </div>}
       </>;
   }
-
 
 export default NameRunner
