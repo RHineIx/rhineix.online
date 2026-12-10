@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfcfc" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1210" />
+<meta name="description" content="404 — this page doesn't exist on rhineix.online." />
+<meta name="robots" content="noindex" />
+<link rel="icon" type="image/jpeg" href="/avatar.jpg" />
+<title>404 — RHine.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+    padding:24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+    background:#0d1210;color:#edf2ef;
+    font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:
+      radial-gradient(560px 420px at 12% -6%, rgba(46,196,166,.20), transparent 65%),
+      radial-gradient(640px 480px at 92% 18%, rgba(13,122,104,.22), transparent 65%),
+      radial-gradient(520px 520px at 55% 105%, rgba(46,196,166,.10), transparent 65%);
+  }
+  .grid{
+    position:fixed;inset:0;pointer-events:none;overflow:hidden;
+    background-image:
+      linear-gradient(to right, rgba(46,196,166,.09) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(46,196,166,.09) 1px, transparent 1px);
+    background-size:52px 52px;
+    -webkit-mask-image:radial-gradient(ellipse 88% 72% at 50% 0%, #000 22%, transparent 78%);
+    mask-image:radial-gradient(ellipse 88% 72% at 50% 0%, #000 22%, transparent 78%);
+  }
+  .rain{
+    position:fixed;inset:0;pointer-events:none;overflow:hidden;
+    display:flex;justify-content:space-between;padding:0 4%;
+    font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;line-height:1.6;white-space:nowrap;
+    color:rgba(126,232,199,.16);
+    -webkit-mask-image:linear-gradient(180deg, transparent, #000 15%, #000 85%, transparent);
+    mask-image:linear-gradient(180deg, transparent, #000 15%, #000 85%, transparent);
+  }
+  .rain span{animation:rain 60s linear infinite}
+  .rain span:nth-child(2){color:rgba(130,170,255,.13);animation-duration:75s}
+  .rain span:nth-child(3){animation-duration:52s}
+  @keyframes rain{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+  .card{
+    position:relative;max-width:560px;width:100%;text-align:center;
+    padding:40px 32px 32px;border-radius:28px;
+    background:rgba(24,34,29,.48);
+    -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+    border:1px solid rgba(255,255,255,.10);outline:1px solid rgba(255,255,255,.06);outline-offset:-1px;
+    box-shadow:0 8px 32px rgba(0,0,0,.38), 0 2px 8px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.09);
+  }
+  .card img{width:84px;height:84px;border-radius:24px;object-fit:cover;border:1px solid rgba(255,255,255,.10);box-shadow:0 8px 32px rgba(0,0,0,.38)}
+  .code404{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:64px;font-weight:600;line-height:1;color:#2ec4a6;margin:20px 0 4px}
+  h1{font-size:24px;margin:0 0 8px;letter-spacing:-.01em}
+  p{color:#c3cec8;margin:0 0 20px;font-size:16px}
+  pre{
+    margin:0 0 24px;padding:14px 16px;text-align:left;direction:ltr;overflow-x:auto;
+    border-radius:14px;background:#0c1512;border:1px solid rgba(46,196,166,.28);
+    font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;line-height:1.75;color:#d7e8e1;white-space:pre-wrap;word-break:break-word;
+  }
+  pre .dim{color:#5f7a6e}
+  pre .err{color:#f78c6c}
+  a.home{
+    display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:11px 22px;border-radius:12px;
+    background:rgba(46,196,166,.86);color:#06231c;font-weight:600;font-size:15px;text-decoration:none;
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.30), 0 8px 20px -10px rgba(13,122,104,.55);
+  }
+  a.home:hover{filter:brightness(1.05)}
+  .foot{margin-top:22px;color:#8fa098;font-size:13px}
+  @media (prefers-color-scheme: light){
+    body{background:#fbfcfc;color:#131a17}
+    .card{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.65)}
+    p{color:#3d4742}.foot{color:#6b7771}
+  }
+  @media (prefers-reduced-motion: reduce){.rain span{animation:none}}
+</style>
+</head>
+<body>
+<div class="grid" aria-hidden="true"></div>
+<div class="rain" aria-hidden="true"><span>fun main() {<br>val dev = RHine()<br>dev.build(idea)<br>return dev.ship(it)<br>// hello, world<br>fun main() {<br>val dev = RHine()<br>dev.build(idea)<br>return dev.ship(it)<br>// hello, world</span><span>const dev = new RHine();<br>dev.build('a curious app');<br>console.log("shipped");<br>// types on, bugs off<br>const dev = new RHine();<br>dev.build('a curious app');<br>console.log("shipped");<br>// types on, bugs off</span><span># a strange idea<br>class RHine:<br>def build(self, idea):<br>return App(idea, odd=True)<br># a strange idea<br>class RHine:<br>def build(self, idea):<br>return App(idea, odd=True)</span></div>
+<main class="card">
+  <img src="/avatar.jpg" alt="RHine's profile picture — a white horned mask with red drips on black">
+  <div class="code404">404</div>
+  <h1>This page doesn't exist.</h1>
+  <p>A bit odd — but not wonderful. The link you followed leads nowhere, so the rain just keeps falling.</p>
+  <pre><span class="dim">$ cd /home/rhine</span>
+<span class="err">404: page not found</span>
+<span class="dim">// the terminal is that way &rarr;</span></pre>
+  <a class="home" href="/">← Back home</a>
+  <div class="foot">© RHine. · @RHineIx</div>
+</main>
+</body>
+</html>
