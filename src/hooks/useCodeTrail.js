@@ -54,6 +54,8 @@ function useCodeTrail(){
     }
 
     function move(x, y){
+      // No tokens while pinching — they would repaint under the zoom.
+      if (document.documentElement.classList.contains('is-zooming')){ lastX = x; lastY = y; acc = 0; return; }
       if (lastX === null){ lastX = x; lastY = y; return; }
       var dx = x - lastX, dy = y - lastY;
       var d = Math.sqrt(dx * dx + dy * dy);
@@ -65,9 +67,12 @@ function useCodeTrail(){
       }
     }
 
-    function onMove(e){ move(e.clientX, e.clientY); }
-    function onTouch(e){ if (e.touches && e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); }
-    function onDown(e){ lastX = e.clientX; lastY = e.clientY; acc = 0; spawn(e.clientX, e.clientY, 0, 0, true); }
+    function onMove(e){ if (e.isPrimary === false) return; move(e.clientX, e.clientY); }
+    function onTouch(e){ if (e.touches && e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY); }
+    function onDown(e){
+      if (e.isPrimary === false || document.documentElement.classList.contains('is-zooming')) return;
+      lastX = e.clientX; lastY = e.clientY; acc = 0; spawn(e.clientX, e.clientY, 0, 0, true);
+    }
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('touchmove', onTouch, { passive: true });
     window.addEventListener('pointerdown', onDown, { passive: true });

@@ -123,29 +123,49 @@ html, body{ overscroll-behavior-y: none; }
    exactly one cell per loop, so it never jumps. The grid is masked so
    it fades out toward the edges instead of reading like a spreadsheet.
    Faint code columns scroll upward forever behind it, fading at the
-   top and bottom through the same kind of mask. */
+   top and bottom through the same kind of mask.
+   The mask lives on .code-grid and the two gradient layers move with
+   transform inside it — the same picture as animating
+   background-position, but transform is composited while
+   background-position repaints the whole layer every frame, which is
+   what made pinch zoom stutter. Each layer is oversized by its travel
+   distance so no edge ever shows. */
 .pointer-glow, .aurora, .cursor-aura{ display: none !important; }
 .code-bg{ position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .code-grid{
-  position: absolute; inset: -52px;
+  position: absolute; inset: -52px; overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 88% 72% at 50% 0%, #000 22%, transparent 78%);
+  mask-image: radial-gradient(ellipse 88% 72% at 50% 0%, #000 22%, transparent 78%);
+}
+.code-grid::before, .code-grid::after{
+  content: ""; position: absolute; will-change: transform;
+}
+.code-grid::before{
+  inset: 0;
   background-image:
     linear-gradient(to right, rgba(46, 196, 166, .09) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(46, 196, 166, .09) 1px, transparent 1px);
   background-size: 52px 52px;
-  -webkit-mask-image: radial-gradient(ellipse 88% 72% at 50% 0%, #000 22%, transparent 78%);
-  mask-image: radial-gradient(ellipse 88% 72% at 50% 0%, #000 22%, transparent 78%);
   animation: gridPan 18s linear infinite;
 }
-.code-grid::before{
-  content: ""; position: absolute; inset: 0;
+.code-grid::after{
+  /* Oversized only on the side the pan travels away from, so the
+     layer stays as small as the movement allows. */
+  inset: 0 -260px -260px 0;
   background-image:
     linear-gradient(to right, rgba(46, 196, 166, .06) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(46, 196, 166, .06) 1px, transparent 1px);
   background-size: 260px 260px;
-  animation: gridPanSlow 36s linear infinite reverse;
+  animation: gridPanSlow 36s linear infinite;
 }
-@keyframes gridPan{ to{ background-position: 52px 52px; } }
-@keyframes gridPanSlow{ to{ background-position: 260px 260px; } }
+@keyframes gridPan{
+  from{ transform: translate3d(-52px, -52px, 0); }
+  to{ transform: translate3d(0, 0, 0); }
+}
+@keyframes gridPanSlow{
+  from{ transform: translate3d(0, 0, 0); }
+  to{ transform: translate3d(-260px, -260px, 0); }
+}
 .code-rain{
   position: absolute; inset: 0; display: flex; justify-content: space-between;
   align-items: flex-start;
@@ -203,7 +223,7 @@ html, body{ overscroll-behavior-y: none; }
   100%{ opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -32px))) rotate(var(--rot, 0deg)) scale(.94); }
 }
 @media (prefers-color-scheme: light){
-  .code-grid{
+  .code-grid::before{
     background-image:
       linear-gradient(to right, rgba(13, 122, 104, .1) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(13, 122, 104, .1) 1px, transparent 1px);
@@ -213,7 +233,32 @@ html, body{ overscroll-behavior-y: none; }
   .code-token.alt{ color: #3a5fd9; }
 }
 @media (max-width: 640px){
-  .code-grid{ background-size: 40px 40px; }
+  /* 40px cells here; the pan travels exactly one cell. */
+  .code-grid::before{
+    background-size: 40px 40px;
+    animation-name: gridPanMobile;
+  }
   .code-col:nth-child(n+5){ display: none; }
   .code-token{ font-size: 11px; }
+}
+@keyframes gridPanMobile{
+  from{ transform: translate3d(-40px, -40px, 0); }
+  to{ transform: translate3d(0, 0, 0); }
+}
+
+/* ——— Pinch-zoom performance, design untouched ———
+   The glass, colours, shadows and every animation stay exactly as
+   designed. What changes is only how the browser gets to draw them:
+   the grid pan above is transform-based instead of repainting, and
+   while a pinch is actually happening (the is-zooming class from
+   usePageEffects) the animations hold still for the length of the
+   gesture, so the backdrop blur behind the glass is not invalidated
+   by moving layers underneath it and the browser can scale the
+   already-drawn page. Everything resumes the moment the fingers
+   lift. Nothing is removed, faded or made more opaque. */
+.lang-marquee{ touch-action: pan-y pinch-zoom; }
+html.is-zooming *,
+html.is-zooming *::before,
+html.is-zooming *::after{
+  animation-play-state: paused !important;
 }

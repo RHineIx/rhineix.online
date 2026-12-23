@@ -14,7 +14,7 @@ import { ROWS, REDUCED } from '../data.js'
     var wrapRef = useRef(null);
     var trackRefs = useRef([]);
     var rowsRef = useRef([]);
-    var dragRef = useRef({ dragging: false, hovering: false, lastX: 0, lastInteract: 0, speedFactor: 0 });
+    var dragRef = useRef({ dragging: false, hovering: false, lastX: 0, lastInteract: 0, speedFactor: 0, pointerId: null });
 
     function wrapPos(r){
       if (!r.half) return;
@@ -41,6 +41,12 @@ import { ROWS, REDUCED } from '../data.js'
       function frame(now){
         var dt = Math.min((now - lastT) / 1000, 0.05);
         lastT = now;
+        // Hold still during a pinch so the browser scales a static
+        // page instead of repainting the moving rows every frame.
+        if (document.documentElement.classList.contains('is-zooming')){
+          raf = requestAnimationFrame(frame);
+          return;
+        }
         var d = dragRef.current;
         // Resume almost immediately after the pointer leaves: 250ms,
         // down from 2000ms. speedFactor ramps the drift back up (and
@@ -66,21 +72,25 @@ import { ROWS, REDUCED } from '../data.js'
     function onPointerDown(e){
       if (REDUCED) return;
       var d = dragRef.current;
-      d.dragging = true; d.lastX = e.clientX; d.lastInteract = performance.now();
+      // A second finger means a pinch, not a drag — hand the gesture
+      // to the browser instead of fighting it.
+      if (d.dragging || e.isPrimary === false){ endDrag(); return; }
+      d.dragging = true; d.pointerId = e.pointerId; d.lastX = e.clientX; d.lastInteract = performance.now();
       if (wrapRef.current) wrapRef.current.classList.add('dragging');
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch(_){}
     }
     function onPointerMove(e){
       var d = dragRef.current;
-      if (!d.dragging) return;
+      if (!d.dragging || e.pointerId !== d.pointerId) return;
       var dx = e.clientX - d.lastX;
       d.lastX = e.clientX; d.lastInteract = performance.now();
       rowsRef.current.forEach(function(r){ r.pos += dx; wrapPos(r); });
       renderRows();
     }
-    function endDrag(){
+    function endDrag(e){
       var d = dragRef.current;
-      d.dragging = false; d.lastInteract = performance.now();
+      if (e && d.pointerId !== null && e.pointerId !== d.pointerId) return;
+      d.dragging = false; d.pointerId = null; d.lastInteract = performance.now();
       if (wrapRef.current) wrapRef.current.classList.remove('dragging');
     }
 

@@ -30,11 +30,14 @@ function useSmoothRefresh(){
     function onTouchStart(e){
       if (window.scrollY > 0) return;
       if (e.target && e.target.closest && e.target.closest('.lang-marquee')) return;
-      if (!e.touches || !e.touches[0]) return;
+      // One finger only — a second finger is a pinch, and the
+      // preventDefault below must never fight the browser's zoom.
+      if (!e.touches || e.touches.length !== 1) return;
       startY = e.touches[0].clientY; pulling = true; pull = 0;
     }
     function onTouchMove(e){
-      if (!pulling || !e.touches || !e.touches[0]) return;
+      if (!pulling) return;
+      if (!e.touches || e.touches.length !== 1){ pulling = false; pull = 0; setIndicator(); return; }
       var dy = e.touches[0].clientY - startY;
       if (dy <= 0){ pull = 0; setIndicator(); return; }
       if (window.scrollY > 0){ pulling = false; pull = 0; setIndicator(); return; }
@@ -42,8 +45,10 @@ function useSmoothRefresh(){
       pull = Math.min(dy * 0.5, 90);
       setIndicator();
     }
-    function onTouchEnd(){
+    function onTouchEnd(e){
       if (!pulling) return;
+      // A finger is still down (pinch ending) — cancel, don't refresh.
+      if (e && e.touches && e.touches.length > 0){ pulling = false; pull = 0; setIndicator(); return; }
       pulling = false;
       if (pull >= 70){
         if (indicator) indicator.classList.add('loading');

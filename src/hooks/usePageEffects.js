@@ -4,6 +4,49 @@ import { GLYPHS, REDUCED } from '../data.js'
 
   function usePageEffects(){
     useEffect(function(){
+      // Pinch zoom: flag the page while two fingers are down (or the
+      // visual viewport scale is changing, which also covers
+      // double-tap zoom) so polish.css can hold every animation
+      // still until the gesture settles. The design itself is
+      // untouched — glass blur included — but with nothing moving
+      // underneath it, the browser scales the already-drawn page
+      // instead of repainting blurred, animated layers at every
+      // intermediate scale, which is what made the pinch stutter.
+      var root = document.documentElement;
+      var pinchActive = false;
+      var zoomEndTimer = 0;
+      var lastViewportScale = window.visualViewport ? window.visualViewport.scale : 1;
+      function scheduleZoomEnd(){
+        window.clearTimeout(zoomEndTimer);
+        zoomEndTimer = window.setTimeout(function(){
+          if (!pinchActive) root.classList.remove('is-zooming');
+        }, 180);
+      }
+      function onZoomTouchStart(e){
+        if (e.touches && e.touches.length > 1){
+          pinchActive = true;
+          window.clearTimeout(zoomEndTimer);
+          root.classList.add('is-zooming');
+        }
+      }
+      function onZoomTouchEnd(e){
+        if (!e.touches || e.touches.length < 2){
+          pinchActive = false;
+          scheduleZoomEnd();
+        }
+      }
+      function onVisualViewportResize(){
+        var scale = window.visualViewport.scale;
+        if (Math.abs(scale - lastViewportScale) < 0.001) return;
+        lastViewportScale = scale;
+        root.classList.add('is-zooming');
+        if (!pinchActive) scheduleZoomEnd();
+      }
+      window.addEventListener('touchstart', onZoomTouchStart, { passive: true });
+      window.addEventListener('touchend', onZoomTouchEnd, { passive: true });
+      window.addEventListener('touchcancel', onZoomTouchEnd, { passive: true });
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', onVisualViewportResize);
+
       // Gentle reveal for marked sections as they scroll into view
       var revealEls = document.querySelectorAll('[data-reveal]');
       if (!REDUCED && 'IntersectionObserver' in window && revealEls.length){
@@ -175,6 +218,12 @@ import { GLYPHS, REDUCED } from '../data.js'
       }
 
       return function(){
+        window.clearTimeout(zoomEndTimer);
+        root.classList.remove('is-zooming');
+        window.removeEventListener('touchstart', onZoomTouchStart);
+        window.removeEventListener('touchend', onZoomTouchEnd);
+        window.removeEventListener('touchcancel', onZoomTouchEnd);
+        if (window.visualViewport) window.visualViewport.removeEventListener('resize', onVisualViewportResize);
         if (glowRaf) cancelAnimationFrame(glowRaf);
         cleanupFx();
       };
