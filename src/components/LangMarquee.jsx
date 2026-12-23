@@ -71,6 +71,9 @@ import { ROWS, REDUCED } from '../data.js'
 
     function onPointerDown(e){
       if (REDUCED) return;
+      // While zoomed in, dragging pans the visual viewport instead
+      // of dragging the rows.
+      if (window.visualViewport && window.visualViewport.scale > 1.01) return;
       var d = dragRef.current;
       // A second finger means a pinch, not a drag — hand the gesture
       // to the browser instead of fighting it.

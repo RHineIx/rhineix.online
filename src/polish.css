@@ -34,7 +34,7 @@ body{ -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
    the track count stays the same. So the desktop grid always has three
    tracks: the third sits at 0fr while the terminal is closed and grows
    to 1fr when it exists. Changing 2 tracks to 3 would snap instead. */
-.code-window{ min-width: 0; will-change: transform, opacity; }
+.code-window{ min-width: 0; }
 @media (min-width: 1024px){
   .hero-grid{
     grid-template-columns: 160px minmax(0, 1fr) minmax(0, 0fr);
@@ -94,7 +94,9 @@ body{ -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
    past the threshold and the page fades out and reloads. */
 html{ background: var(--bg); }
 html, body{ overscroll-behavior-y: none; }
-.page{ animation: pageIn .5s var(--ease-smooth) both; }
+/* backwards, not both: once the fade-in finishes the page must not
+   keep a permanent composited layer for pinch zoom to re-raster. */
+.page{ animation: pageIn .5s var(--ease-smooth) backwards; }
 @keyframes pageIn{ from{ opacity: 0; } to{ opacity: 1; } }
 .page.leaving{ animation: none; opacity: 0; transition: opacity .3s ease; }
 .ptr-indicator{
@@ -108,7 +110,6 @@ html, body{ overscroll-behavior-y: none; }
   font-size: 12px; font-weight: 600; color: var(--ink-2);
   pointer-events: none;
   transform: translate(-50%, -80px); opacity: 0;
-  will-change: transform, opacity;
 }
 .ptr-indicator .ptr-spinner{
   width: 16px; height: 16px; border-radius: 50%; flex: none;
@@ -131,14 +132,14 @@ html, body{ overscroll-behavior-y: none; }
    what made pinch zoom stutter. Each layer is oversized by its travel
    distance so no edge ever shows. */
 .pointer-glow, .aurora, .cursor-aura{ display: none !important; }
-.code-bg{ position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.code-bg{ position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; contain: strict; }
 .code-grid{
   position: absolute; inset: -52px; overflow: hidden;
   -webkit-mask-image: radial-gradient(ellipse 88% 72% at 50% 0%, #000 22%, transparent 78%);
   mask-image: radial-gradient(ellipse 88% 72% at 50% 0%, #000 22%, transparent 78%);
 }
 .code-grid::before, .code-grid::after{
-  content: ""; position: absolute; will-change: transform;
+  content: ""; position: absolute;
 }
 .code-grid::before{
   inset: 0;
@@ -167,7 +168,7 @@ html, body{ overscroll-behavior-y: none; }
   to{ transform: translate3d(-260px, -260px, 0); }
 }
 .code-rain{
-  position: absolute; inset: 0; display: flex; justify-content: space-between;
+  position: absolute; inset: 0; display: flex; justify-content: space-between; contain: layout paint;
   align-items: flex-start;
   padding: 0 3%;
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 15%, #000 85%, transparent);
@@ -178,7 +179,6 @@ html, body{ overscroll-behavior-y: none; }
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 11px; line-height: 1.6; white-space: nowrap;
   color: rgba(126, 232, 199, .22);
-  will-change: transform;
   animation: rainScroll 48s linear infinite;
 }
 .code-col:nth-child(2n){ animation-duration: 62s; color: rgba(130, 170, 255, .18); }
@@ -206,7 +206,7 @@ html, body{ overscroll-behavior-y: none; }
    the avatar or the language capsules. Words spawn along the pointer
    path, spaced by distance travelled, drift a little and fade out in
    under a second. Light, fast, capped at 20 live tokens. */
-.code-trail{ position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.code-trail{ position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; contain: strict; }
 .code-token{
   position: absolute;
   font-family: "JetBrains Mono", ui-monospace, monospace;
@@ -214,7 +214,6 @@ html, body{ overscroll-behavior-y: none; }
   color: #7ee8c7;
   text-shadow: 0 0 12px rgba(46, 196, 166, .3);
   animation: tokenFloat .85s cubic-bezier(.22, 1, .36, 1) forwards;
-  will-change: transform, opacity;
 }
 .code-token.alt{ color: #82aaff; }
 @keyframes tokenFloat{
@@ -249,16 +248,21 @@ html, body{ overscroll-behavior-y: none; }
 /* ——— Pinch-zoom performance, design untouched ———
    The glass, colours, shadows and every animation stay exactly as
    designed. What changes is only how the browser gets to draw them:
-   the grid pan above is transform-based instead of repainting, and
-   while a pinch is actually happening (the is-zooming class from
-   usePageEffects) the animations hold still for the length of the
-   gesture, so the backdrop blur behind the glass is not invalidated
-   by moving layers underneath it and the browser can scale the
-   already-drawn page. Everything resumes the moment the fingers
-   lift. Nothing is removed, faded or made more opaque. */
-.lang-marquee{ touch-action: pan-y pinch-zoom; }
+   the grid pan above is transform-based instead of repainting, the
+   decorative layers carry no will-change hints (each hint pins a
+   full-size GPU texture that pinch zoom then has to re-raster, which
+   showed up on device as ghosted, doubled frames), and while the
+   page is pinched or zoomed (the is-zooming class from
+   usePageEffects) the animations hold still so the backdrop blur
+   behind the glass is not invalidated by moving layers underneath
+   it. Everything resumes once the scale is back to 1 and settled.
+   Nothing is removed, faded or made more opaque. */
+.lang-marquee{ touch-action: pan-y pinch-zoom; contain: layout paint; }
+.mq-row{ contain: layout paint; }
 html.is-zooming *,
 html.is-zooming *::before,
 html.is-zooming *::after{
   animation-play-state: paused !important;
+  transition: none !important;
+  will-change: auto !important;
 }

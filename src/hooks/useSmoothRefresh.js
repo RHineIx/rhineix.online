@@ -28,6 +28,9 @@ function useSmoothRefresh(){
       if (text) text.textContent = pull >= 70 ? 'Release to refresh' : 'Pull to refresh';
     }
     function onTouchStart(e){
+      // While zoomed in, a one-finger drag pans the visual viewport;
+      // it must never turn into a pull-to-refresh.
+      if (window.visualViewport && window.visualViewport.scale > 1.01) return;
       if (window.scrollY > 0) return;
       if (e.target && e.target.closest && e.target.closest('.lang-marquee')) return;
       // One finger only — a second finger is a pinch, and the

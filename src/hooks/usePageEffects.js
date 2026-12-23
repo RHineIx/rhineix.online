@@ -4,23 +4,30 @@ import { GLYPHS, REDUCED } from '../data.js'
 
   function usePageEffects(){
     useEffect(function(){
-      // Pinch zoom: flag the page while two fingers are down (or the
-      // visual viewport scale is changing, which also covers
-      // double-tap zoom) so polish.css can hold every animation
-      // still until the gesture settles. The design itself is
-      // untouched — glass blur included — but with nothing moving
-      // underneath it, the browser scales the already-drawn page
-      // instead of repainting blurred, animated layers at every
-      // intermediate scale, which is what made the pinch stutter.
+      // Pinch zoom: flag the page while two fingers are down, while
+      // the visual viewport scale is changing (which also covers
+      // double-tap zoom), and for as long as the page stays zoomed
+      // in, so polish.css can hold every animation still. The design
+      // itself is untouched — glass blur included — but with nothing
+      // moving underneath it, the browser scales and pans the
+      // already-drawn page instead of repainting blurred, animated
+      // layers at every intermediate scale, which showed up on
+      // device as ghosted, doubled frames. The flag clears half a
+      // second after the scale is back to 1, once re-rastering at
+      // the resting scale has settled.
       var root = document.documentElement;
       var pinchActive = false;
       var zoomEndTimer = 0;
       var lastViewportScale = window.visualViewport ? window.visualViewport.scale : 1;
+      function isZoomedIn(){
+        return window.visualViewport && Math.abs(window.visualViewport.scale - 1) > 0.01;
+      }
       function scheduleZoomEnd(){
         window.clearTimeout(zoomEndTimer);
+        if (pinchActive || isZoomedIn()) return;
         zoomEndTimer = window.setTimeout(function(){
-          if (!pinchActive) root.classList.remove('is-zooming');
-        }, 180);
+          if (!pinchActive && !isZoomedIn()) root.classList.remove('is-zooming');
+        }, 500);
       }
       function onZoomTouchStart(e){
         if (e.touches && e.touches.length > 1){
@@ -40,8 +47,9 @@ import { GLYPHS, REDUCED } from '../data.js'
         if (Math.abs(scale - lastViewportScale) < 0.001) return;
         lastViewportScale = scale;
         root.classList.add('is-zooming');
-        if (!pinchActive) scheduleZoomEnd();
+        scheduleZoomEnd();
       }
+      if (isZoomedIn()) root.classList.add('is-zooming');
       window.addEventListener('touchstart', onZoomTouchStart, { passive: true });
       window.addEventListener('touchend', onZoomTouchEnd, { passive: true });
       window.addEventListener('touchcancel', onZoomTouchEnd, { passive: true });
